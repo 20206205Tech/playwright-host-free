@@ -43,28 +43,52 @@ test('client area - after login', async ({ page }, testInfo) => {
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
   await snap(page, testInfo, '2-service-detail');
 
-  // Service info block: each line = <small>label</small> + value (Tên miền, Ngày đăng ký, ...)
+  // --- Tab "Thông tin dịch vụ": each line = <small>label</small> + value ---
   const lines = page.locator('section.service-details .service-details-line');
   await expect(lines.first()).toBeVisible();
-  const info: Record<string, string> = {};
+  const details: Record<string, string> = {};
   for (const line of await lines.all()) {
     const label = (await line.locator('small').innerText()).trim();
     const full = (await line.innerText()).trim();
-    info[label] = full.slice(full.indexOf(label) + label.length).trim();
+    details[label] = full.slice(full.indexOf(label) + label.length).trim();
   }
 
-  // Show it: report header (annotations), terminal / CI log, and a JSON attachment
-  for (const [label, value] of Object.entries(info)) {
-    testInfo.annotations.push({ type: label, description: value });
+  // --- Tab "Thời hạn & Gia hạn": table rows with 2 cells = label | value ---
+  // (Only reads - does not click the renewal button.)
+  await page.getByRole('link', { name: 'Thời hạn & Gia hạn' }).click();
+  const renewTable = page.getByRole('table').filter({ hasText: 'Ngày đến hạn' });
+  await expect(renewTable).toBeVisible();
+  await snap(page, testInfo, '3-renewal');
+  const renewal: Record<string, string> = {};
+  for (const r of await renewTable.getByRole('row').all()) {
+    const cells = await r.getByRole('cell').allInnerTexts();
+    if (cells.length !== 2) continue; // skip the form / FAQ rows
+    // Keep only the first line (drops the VIP promo text under the renewal message)
+    renewal[cells[0].trim()] = cells[1].trim().split('\n')[0].trim();
   }
-  console.log(`\n${SERVICE_NAME}:\n` + Object.entries(info).map(([k, v]) => `  ${k}: ${v}`).join('\n'));
+
+  const info = { 'Thông tin dịch vụ': details, 'Thời hạn & Gia hạn': renewal };
+
+  // Show it: report header (annotations), terminal / CI log, and a JSON attachment
+  let log = `\n${SERVICE_NAME} (${status}):`;
+  for (const [section, fields] of Object.entries(info)) {
+    log += `\n  [${section}]`;
+    for (const [label, value] of Object.entries(fields)) {
+      testInfo.annotations.push({ type: `${section} › ${label}`, description: value });
+      log += `\n    ${label}: ${value}`;
+    }
+  }
+  console.log(log);
   await testInfo.attach('service-info.json', {
     body: JSON.stringify({ service: SERVICE_NAME, status, ...info }, null, 2),
     contentType: 'application/json',
   });
 
   for (const key of ['Tên miền', 'Ngày đăng ký', 'Chu kỳ thanh toán']) {
-    expect(info[key], `Thiếu thông tin "${key}"`).toBeTruthy();
+    expect(details[key], `Thiếu thông tin "${key}"`).toBeTruthy();
+  }
+  for (const key of ['ID Dịch vụ', 'Chu kỳ gia hạn', 'Ngày đến hạn']) {
+    expect(renewal[key], `Thiếu thông tin "${key}"`).toBeTruthy();
   }
 
   // --- paste codegen steps here ---
