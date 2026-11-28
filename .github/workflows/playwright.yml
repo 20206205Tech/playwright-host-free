@@ -4,6 +4,7 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  repository_dispatch:
 
 # Thêm quyền (permissions) cần thiết để deploy lên GitHub Pages
 permissions:
