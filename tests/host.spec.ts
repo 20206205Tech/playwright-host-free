@@ -8,6 +8,7 @@ const requireEnv = (name: string): string => {
 };
 
 test('login 123host - screenshots before/after', async ({ page }, testInfo) => {
+  test.setTimeout(60_000);
   const EMAIL = requireEnv('HOST_EMAIL');
   const PASSWORD = requireEnv('HOST_PASSWORD');
 
@@ -26,6 +27,7 @@ test('login 123host - screenshots before/after', async ({ page }, testInfo) => {
   await snap('2-after-input');
 
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  await page.waitForLoadState('networkidle').catch(() => {});
+  // The site may never reach networkidle (chat widget, trackers) - wait at most 10s.
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
   await snap('3-after-submit');
 });
