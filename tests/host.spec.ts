@@ -43,5 +43,29 @@ test('client area - after login', async ({ page }, testInfo) => {
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
   await snap(page, testInfo, '2-service-detail');
 
+  // Service info block: each line = <small>label</small> + value (Tên miền, Ngày đăng ký, ...)
+  const lines = page.locator('section.service-details .service-details-line');
+  await expect(lines.first()).toBeVisible();
+  const info: Record<string, string> = {};
+  for (const line of await lines.all()) {
+    const label = (await line.locator('small').innerText()).trim();
+    const full = (await line.innerText()).trim();
+    info[label] = full.slice(full.indexOf(label) + label.length).trim();
+  }
+
+  // Show it: report header (annotations), terminal / CI log, and a JSON attachment
+  for (const [label, value] of Object.entries(info)) {
+    testInfo.annotations.push({ type: label, description: value });
+  }
+  console.log(`\n${SERVICE_NAME}:\n` + Object.entries(info).map(([k, v]) => `  ${k}: ${v}`).join('\n'));
+  await testInfo.attach('service-info.json', {
+    body: JSON.stringify({ service: SERVICE_NAME, status, ...info }, null, 2),
+    contentType: 'application/json',
+  });
+
+  for (const key of ['Tên miền', 'Ngày đăng ký', 'Chu kỳ thanh toán']) {
+    expect(info[key], `Thiếu thông tin "${key}"`).toBeTruthy();
+  }
+
   // --- paste codegen steps here ---
 });
