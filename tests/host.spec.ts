@@ -32,10 +32,10 @@ test('client area - after login', async ({ page }, testInfo) => {
   testInfo.annotations.push({ type: 'service status', description: status });
   await snap(page, testInfo, `1-dashboard-status-${status.replace(/ /g, '-')}`);
 
-  // Suspended: keep the screenshot and stop here - try again later.
-  test.skip(status.includes('tạm khoá'), `${SERVICE_NAME} đang "Tạm khoá" - chờ kỹ thuật mở lại`);
-
-  // Anything other than "Hoạt động" is unexpected: fail so it shows up in the report.
+  // Suspended or any other status: fail (screenshot above is kept) so CI goes red.
+  if (status.includes('tạm khoá')) {
+    throw new Error(`${SERVICE_NAME} đang "Tạm khoá" - chờ kỹ thuật mở lại`);
+  }
   expect(status, `Trạng thái không mong đợi: ${status}`).toBe('hoạt động');
 
   // Active: continue into the service
