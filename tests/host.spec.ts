@@ -29,7 +29,6 @@ test('client area - after login', async ({ page }, testInfo) => {
   await expect(statusCell).toBeVisible();
 
   const status = normalize(await statusCell.innerText());
-  testInfo.annotations.push({ type: 'service status', description: status });
   await snap(page, testInfo, `1-dashboard-status-${status.replace(/ /g, '-')}`);
 
   // Suspended or any other status: fail (screenshot above is kept) so CI goes red.
@@ -69,12 +68,19 @@ test('client area - after login', async ({ page }, testInfo) => {
 
   const info = { 'Thông tin dịch vụ': details, 'Thời hạn & Gia hạn': renewal };
 
-  // Show it: report header (annotations), terminal / CI log, and a JSON attachment
+  // Report header (annotations): only the renewal fields below.
+  // Everything is still printed to the terminal / CI log and attached as JSON.
+  const ANNOTATED = ['Ngày đến hạn', 'Cho phép thực hiện gia hạn'];
+  for (const label of ANNOTATED) {
+    if (renewal[label]) {
+      testInfo.annotations.push({ type: `Thời hạn & Gia hạn › ${label}`, description: renewal[label] });
+    }
+  }
+
   let log = `\n${SERVICE_NAME} (${status}):`;
   for (const [section, fields] of Object.entries(info)) {
     log += `\n  [${section}]`;
     for (const [label, value] of Object.entries(fields)) {
-      testInfo.annotations.push({ type: `${section} › ${label}`, description: value });
       log += `\n    ${label}: ${value}`;
     }
   }
