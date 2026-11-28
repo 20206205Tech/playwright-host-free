@@ -1,33 +1,16 @@
-import { test } from '@playwright/test';
+import { test, expect } from '@playwright/test';
+import { CLIENT_AREA } from './constants';
 
-// Credentials come from env vars (GitHub Secrets on CI). The test fails if either is missing.
-const requireEnv = (name: string): string => {
-  const value = process.env[name]?.trim();
-  if (!value) throw new Error(`Missing environment variable: ${name}`);
-  return value;
-};
+// Runs already logged in (session from auth.setup.ts).
+// Record new steps with `npm run codegen` and paste them below.
+test('client area - after login', async ({ page }, testInfo) => {
+  await page.goto(CLIENT_AREA);
+  await expect(page.getByRole('textbox', { name: 'Mật khẩu' })).toBeHidden();
 
-test('login 123host - screenshots before/after', async ({ page }, testInfo) => {
-  test.setTimeout(60_000);
-  const EMAIL = requireEnv('HOST_EMAIL');
-  const PASSWORD = requireEnv('HOST_PASSWORD');
+  // --- paste codegen steps here ---
 
-  const snap = async (name: string) => {
-    await testInfo.attach(name, {
-      body: await page.screenshot({ fullPage: true }),
-      contentType: 'image/png',
-    });
-  };
-
-  await page.goto('https://client.123host.vn/index.php?/clientarea/');
-  await snap('1-before-input');
-
-  await page.getByRole('textbox', { name: 'Email' }).fill(EMAIL);
-  await page.getByRole('textbox', { name: 'Mật khẩu' }).fill(PASSWORD);
-  await snap('2-after-input');
-
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
-  // The site may never reach networkidle (chat widget, trackers) - wait at most 10s.
-  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => {});
-  await snap('3-after-submit');
+  await testInfo.attach('client-area', {
+    body: await page.screenshot({ fullPage: true }),
+    contentType: 'image/png',
+  });
 });

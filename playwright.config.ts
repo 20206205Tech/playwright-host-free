@@ -6,6 +6,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 import dotenv from 'dotenv';
 import path from 'path';
+import { AUTH_FILE } from './tests/constants';
 dotenv.config({ path: path.resolve(__dirname, '.env'), quiet: true });
 
 /**
@@ -35,9 +36,14 @@ export default defineConfig({
 
   /* Configure projects for major browsers */
   projects: [
+    // Logs in and saves the session to AUTH_FILE (see tests/auth.setup.ts)
+    // Same device as 'chromium': the site's session is tied to the browser User-Agent.
+    { name: 'setup', testMatch: /.*\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
+
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
+      dependencies: ['setup'],
     },
 
     // {
