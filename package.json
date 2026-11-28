@@ -6,7 +6,7 @@
   "scripts": {
     "test": "playwright test",
     "login": "playwright test --project=setup",
-    "codegen": "playwright codegen --device=\"Desktop Chrome\" --load-storage=playwright/.auth/user.json https://client.123host.vn/index.php?/clientarea/",
+    "codegen": "node scripts/codegen.js",
     "report": "playwright show-report"
   },
   "keywords": [],
