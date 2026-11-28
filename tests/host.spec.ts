@@ -1,11 +1,16 @@
 import { test } from '@playwright/test';
 
-// Set real credentials via env vars (e.g. GitHub Secrets). Placeholders are used otherwise,
-// so the login is expected to fail for now - the test only captures screenshots.
-const EMAIL = process.env.HOST_EMAIL ?? 'vuvannghia.work@gmail.com';
-const PASSWORD = process.env.HOST_PASSWORD ?? 'p234567';
+// Credentials come from env vars (GitHub Secrets on CI). The test fails if either is missing.
+const requireEnv = (name: string): string => {
+  const value = process.env[name]?.trim();
+  if (!value) throw new Error(`Missing environment variable: ${name}`);
+  return value;
+};
 
 test('login 123host - screenshots before/after', async ({ page }, testInfo) => {
+  const EMAIL = requireEnv('HOST_EMAIL');
+  const PASSWORD = requireEnv('HOST_PASSWORD');
+
   const snap = async (name: string) => {
     await testInfo.attach(name, {
       body: await page.screenshot({ fullPage: true }),

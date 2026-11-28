@@ -29,6 +29,9 @@ jobs:
       
     - name: Run Playwright tests
       run: npx playwright test
+      env:
+        HOST_EMAIL: ${{ secrets.HOST_EMAIL }}
+        HOST_PASSWORD: ${{ secrets.HOST_PASSWORD }}
       
     # Vẫn giữ lại artifact tải xuống nếu bạn muốn backup
     - uses: actions/upload-artifact@v4
