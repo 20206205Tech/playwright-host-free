@@ -2,7 +2,7 @@ import { test } from '@playwright/test';
 
 // Set real credentials via env vars (e.g. GitHub Secrets). Placeholders are used otherwise,
 // so the login is expected to fail for now - the test only captures screenshots.
-const EMAIL = process.env.HOST_EMAIL ?? 'e123456';
+const EMAIL = process.env.HOST_EMAIL ?? 'vuvannghia.work@gmail.com';
 const PASSWORD = process.env.HOST_PASSWORD ?? 'p234567';
 
 test('login 123host - screenshots before/after', async ({ page }, testInfo) => {
