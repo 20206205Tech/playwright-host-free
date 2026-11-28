@@ -1,6 +1,9 @@
 name: Playwright Tests
 on:
-  repository_dispatch: # chỉ chạy khi gọi API (curl / gh api)
+  push:
+    branches: [ main ]
+  repository_dispatch:
+    types: [job_trigger]
 
 # Thêm quyền (permissions) cần thiết để deploy lên GitHub Pages
 permissions:
