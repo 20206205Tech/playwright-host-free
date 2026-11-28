@@ -1,5 +1,5 @@
 // Runs Playwright codegen (already logged in) and writes the recording to
-// tests/temp/temp_YYYY_MM_DD_HH_MM_SS_micro.spec.ts
+// temp/temp_YYYY_MM_DD_HH_MM_SS_micro.spec.ts
 const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +22,7 @@ const stamp = [
   pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds()), pad(micro, 6),
 ].join('_');
 
-const outDir = path.join(root, 'tests', 'temp');
+const outDir = path.join(root, 'temp'); // outside testDir: not run by `playwright test`
 fs.mkdirSync(outDir, { recursive: true });
 const outFile = path.join(outDir, `temp_${stamp}.spec.ts`);
 console.log(`Recording to ${path.relative(root, outFile)}`);
