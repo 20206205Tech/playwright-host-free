@@ -4,6 +4,9 @@ on:
     branches: [ main ]
   repository_dispatch:
     types: [job_trigger]
+  # Chạy mỗi ngày để tự động gia hạn khi đến hạn (01:00 UTC = 08:00 giờ VN)
+  schedule:
+    - cron: '0 1 * * *'
 
 # Thêm quyền (permissions) cần thiết để deploy lên GitHub Pages
 permissions:
