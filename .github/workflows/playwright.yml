@@ -20,12 +20,32 @@ jobs:
     - uses: actions/setup-node@v4
       with:
         node-version: lts/*
-        
+        cache: npm # cache ~/.npm, key = hash của package-lock.json
+
     - name: Install dependencies
       run: npm ci # (Nhớ dùng lệnh này, uv add chỉ dành cho Python)
-      
+
+    # Cache trình duyệt Playwright, key theo phiên bản Playwright đang cài
+    - name: Get Playwright version
+      id: pw
+      run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Playwright browsers
+      id: pw-cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.pw.outputs.version }}
+
+    # Config chỉ dùng chromium -> chỉ cài chromium
     - name: Install Playwright Browsers
-      run: npx playwright install --with-deps
+      if: steps.pw-cache.outputs.cache-hit != 'true'
+      run: npx playwright install --with-deps chromium
+
+    # Cache hit: trình duyệt đã có, chỉ cần cài thư viện hệ thống (apt)
+    - name: Install Playwright system deps
+      if: steps.pw-cache.outputs.cache-hit == 'true'
+      run: npx playwright install-deps chromium
       
     - name: Run Playwright tests
       run: npx playwright test
